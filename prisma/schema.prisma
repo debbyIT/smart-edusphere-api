@@ -1,0 +1,113 @@
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MembershipRole {
+  SCHOOL_ADMIN
+  TEACHER
+  STUDENT
+  PARENT
+  ACCOUNTANT
+}
+
+model School {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String
+  email       String?            @unique
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  memberships SchoolMembership[]
+  classrooms  Classroom[]
+  students    Student[]
+}
+
+model User {
+  id                 String             @id @default(uuid()) @db.Uuid
+  email              String?            @unique
+  username           String?            @unique
+  passwordHash       String
+  mustChangePassword Boolean            @default(true)
+  fullName           String
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  memberships     SchoolMembership[]
+  studentProfiles Student[]
+  parentLinks     ParentStudent[]        @relation("ParentLinks")
+}
+
+model SchoolMembership {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @db.Uuid
+  schoolId  String         @db.Uuid
+  role      MembershipRole
+  active    Boolean        @default(true)
+  createdAt DateTime       @default(now())
+
+  user   User   @relation(fields: [userId], references: [id])
+  school School @relation(fields: [schoolId], references: [id])
+
+  @@unique([userId, schoolId, role])
+  @@index([schoolId, role])
+}
+
+model Classroom {
+  id           String   @id @default(uuid()) @db.Uuid
+  schoolId     String   @db.Uuid
+  name         String
+  academicYear String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  school   School    @relation(fields: [schoolId], references: [id])
+  students Student[]
+
+  @@unique([id, schoolId])
+  @@unique([schoolId, name, academicYear])
+  @@index([schoolId])
+}
+
+model Student {
+  id              String    @id @default(uuid()) @db.Uuid
+  schoolId        String    @db.Uuid
+  classroomId     String?   @db.Uuid
+  userId          String?   @db.Uuid
+  admissionNumber String
+  firstName       String
+  lastName        String
+  dateOfBirth     DateTime?
+  active          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  school      School          @relation(fields: [schoolId], references: [id])
+  classroom   Classroom?      @relation(fields: [classroomId, schoolId], references: [id, schoolId])
+  user        User?           @relation(fields: [userId], references: [id])
+  parentLinks ParentStudent[] @relation("StudentLinks")
+
+  @@unique([schoolId, admissionNumber])
+  @@unique([userId, schoolId])
+  @@index([schoolId])
+  @@index([classroomId])
+}
+
+model ParentStudent {
+  id        String   @id @default(uuid()) @db.Uuid
+  parentId  String   @db.Uuid
+  studentId String   @db.Uuid
+  relation  String
+  createdAt DateTime @default(now())
+
+  parent  User    @relation("ParentLinks", fields: [parentId], references: [id])
+  student Student @relation("StudentLinks", fields: [studentId], references: [id])
+
+  @@unique([parentId, studentId])
+  @@index([studentId])
+}

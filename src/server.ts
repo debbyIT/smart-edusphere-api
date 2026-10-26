@@ -1,15 +1,39 @@
-import express from 'express';
+import "dotenv/config";
+import { prisma } from "./lib/prisma";
+import express from "express";
+import schoolRoutes from "./routes/school.routes";
+
 const app = express();
 const port = 3000;
 
 app.use(express.json());
 
-app.get("/health", (req, res) =>{
+app.use("/schools", schoolRoutes);
+
+app.get("/health", (req, res) => {
     res.status(200).json({
         status: "ok",
         message: "Smart Edusphere API is running"
     });
 });
+
+app.get("/db-health", async (req, res) => {
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+        res.status(200).json({
+            status: "ok",
+            message: "Database connection successful"
+        });
+    } catch (error) {
+        console.error("Database connection failed:", error);
+
+        res.status(500).json({
+            status: "error",
+            message: "Database connection failed"
+        });
+    }
+});
+
 
 app.listen(port, () => {
     console.log(`Server is running on http://localhost:${port}`);
