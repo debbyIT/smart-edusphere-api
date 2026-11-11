@@ -8,27 +8,64 @@ router.post("/", async (req, res) => {
         const { name, email } = req.body;
 
         if (!name || typeof name !== "string" || !name.trim()) {
-            res.status(400).json({
+            return res.status(400).json({
                 message: "School name is required"
             });
-            return;
+        }
+
+        if(typeof email !== "string" || !email.trim()){
+            return res.status(400).json({
+                error: "School email is required"
+            });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const emailRegex =  /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if(!emailRegex.test(normalizedEmail)){
+            return res.status(400).json({
+                error: "Please provide a valid email address"
+            });
+        }
+
+        const isUniqueSchool = await prisma.school.findUnique({
+            where:{
+                email: normalizedEmail
+            }
+        });
+
+        if(isUniqueSchool){
+            return res.status(400).json({
+                error: "This email address is already registered"
+            })
         }
 
         const school = await prisma.school.create({
             data: {
                 name: name.trim(),
-                email: email || null
+                email: normalizedEmail
             }
         });
 
-        res.status(201).json({
+        return res.status(201).json({
             message: "School registered successfully",
             data: school
         });
     } catch (error) {
         console.error("School registration failed:", error);
-        res.status(500).json({
-            message: "Failed to register school",
+
+        //duplicate registration at same time
+        if(typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === "P2002"){
+            return res.status(409).json({
+                error: "This email address is already registered"
+            });
+        }
+        return res.status(500).json({
+            error: "Failed to register school",
         });
     }
 
