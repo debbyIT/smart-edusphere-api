@@ -1,72 +1,42 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
 import { validate as isValidUUID } from "uuid";
+import { registerSchoolService } from "../services/school.service";
+import { registerSchoolSchema } from "../validators/school.validator";
+import { z } from "zod";
 
-export const registerSchool = async (
-    req: Request, res: Response
-) => {
+export const registerSchool = async (req: Request, res: Response) => {
     try {
-        const { name, email } = req.body;
-
-        if (!name || typeof name !== "string" || !name.trim()) {
-            return res.status(400).json({
-                message: "School name is required"
-            });
-        }
-
-        if (typeof email !== "string" || !email.trim()) {
-            return res.status(400).json({
-                error: "School email is required"
-            });
-        }
-
-        const normalizedEmail = email.trim().toLowerCase();
-
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;;
-
-        if (!emailRegex.test(normalizedEmail)) {
-            return res.status(400).json({
-                error: "Please provide a valid email address"
-            });
-        }
-
-        const isUniqueSchool = await prisma.school.findUnique({
-            where: {
-                email: normalizedEmail
-            }
-        });
-
-        if (isUniqueSchool) {
-            return res.status(409).json({
-                error: "This email address is already registered"
-            })
-        }
-
-        const school = await prisma.school.create({
-            data: {
-                name: name.trim(),
-                email: normalizedEmail
-            }
-        });
+        const validatedData = registerSchoolSchema.parse(req.body);
+        const result = await registerSchoolService(validatedData);
 
         return res.status(201).json({
             message: "School registered successfully",
-            data: school
+            data: result
         });
     } catch (error) {
         console.error("School registration failed:", error);
 
-        //duplicate registration at same time
-        if (typeof error === "object" &&
-            error !== null &&
-            "code" in error &&
-            error.code === "P2002") {
-            return res.status(409).json({
-                error: "This email address is already registered"
+        if (error instanceof Error) {
+            if (
+                error.message === "School email is already registered" ||
+                error.message === "Admin email is already registered"
+            ) {
+                return res.status(409).json({
+                    error: error.message
+                });
+            }
+        }
+
+        if (error instanceof z.ZodError) {
+            return res.status(400).json({
+                error: "Validation failed",
+                details: error.issues
             });
         }
+
         return res.status(500).json({
-            error: "Failed to register school",
+            error: "Failed to register school"
         });
     }
 };
