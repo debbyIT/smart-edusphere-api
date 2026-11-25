@@ -2,6 +2,7 @@ import "dotenv/config";
 import { prisma } from "./lib/prisma";
 import express from "express";
 import schoolRoutes from "./routes/school.routes";
+import authRoutes from "./routes/auth.routes";
 
 const app = express();
 const port = 3000;
@@ -9,6 +10,7 @@ const port = 3000;
 app.use(express.json());
 
 app.use("/schools", schoolRoutes);
+app.use("/auth", authRoutes)
 
 app.get("/health", (req, res) => {
     res.status(200).json({
