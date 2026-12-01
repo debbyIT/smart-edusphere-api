@@ -10,3 +10,11 @@ export const loginSchema = z.object({
             message: "Password cannot be empty"
         })
 });
+
+export const membershipSelectionSchema = z.object({
+    selectionToken: z.string()
+        .trim()
+        .nonempty("Token is required"),
+    membershipId: z.string()
+        .uuid("Invalid membership ID")
+});
