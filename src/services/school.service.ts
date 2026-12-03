@@ -37,6 +37,42 @@ export const registerSchoolService = async (data: RegisterSchoolInput) => {
             data: school
         });
 
+        //create default roles for the school
+        const defaultRoles = await tx.role.createMany({
+            data: [
+                {
+                    schoolId: createdSchool.id,
+                    code: "SCHOOL_ADMIN",
+                    name: "School Administrator",
+                    isSystem: true
+                },
+                {
+                    schoolId: createdSchool.id,
+                    code: "TEACHER",
+                    name: "Teacher",
+                    isSystem: true
+                },
+                {
+                    schoolId: createdSchool.id,
+                    code: "STUDENT",
+                    name: "Student",
+                    isSystem: true
+                },
+                {
+                    schoolId: createdSchool.id,
+                    code: "PARENT",
+                    name: "Parent",
+                    isSystem: true
+                },
+                {
+                    schoolId: createdSchool.id,
+                    code: "ACCOUNTANT",
+                    name: "Accountant",
+                    isSystem: true
+                },
+            ],
+        });
+
         //Create the admin user and associate with the school
         const createdAdmin = await tx.user.create({
             data: {
@@ -55,11 +91,25 @@ export const registerSchoolService = async (data: RegisterSchoolInput) => {
             }
         });
 
+        const adminRole = await tx.role.findUnique({
+            where: {
+                schoolId_code: {
+                    schoolId: createdSchool.id,
+                    code: "SCHOOL_ADMIN"
+                },
+            },
+        });
+
+        if (!adminRole) {
+            throw new Error("Default school administrator role was not created");
+        }
+
+        //creating the school membership for the admin user
         const membership = await tx.schoolMembership.create({
             data: {
                 schoolId: createdSchool.id,
                 userId: createdAdmin.id,
-                role: "SCHOOL_ADMIN",
+                roleId: adminRole.id,
             }
 
         });

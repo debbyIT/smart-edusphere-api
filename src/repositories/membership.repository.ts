@@ -11,12 +11,22 @@ export const findActiveMemberships = (
             isActive: true,
             school: {
                 isActive: true
+            },
+            role: {
+                isActive: true
             }
         },
         select: {
             id: true,
-            role: true,
-            schoolId: true
+            schoolId: true,
+            role: {
+                select: {
+                    id: true,
+                    code: true,
+                    name: true,
+                    isSystem: true
+                }
+            }
         }
     });
 };
@@ -34,12 +44,48 @@ export const findActiveMembership = (
             isActive: true,
             school: {
                 isActive: true
+            },
+            role: {
+                isActive: true
             }
         },
         select: {
             id: true,
-            role: true,
-            schoolId: true
+            schoolId: true,
+            role: {
+                select: {
+                    id: true,
+                    code: true,
+                    name: true,
+                    isSystem: true
+                }
+            }
         }
     })
-}
+};
+
+export const createMembership = (
+    userId: string,
+    schoolId: string,
+    roleId: string
+) => {
+
+    return prisma.schoolMembership.create({
+        data: {
+            userId,
+            schoolId,
+            roleId,
+            isActive: true
+        },
+        select: {
+            id: true,
+            userId: true,
+            schoolId: true,
+            roleId: true,
+            isActive: true,
+            createdAt: true,
+        }
+
+    });
+
+};

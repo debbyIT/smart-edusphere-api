@@ -68,8 +68,12 @@ export const loginService = async (data: LoginData, schoolId: string) => {
                 isActive: user.isActive,
                 membership: {
                     id: membership.id,
-                    role: membership.role,
-                    schoolId: membership.schoolId
+                    schoolId: membership.schoolId,
+                    role: {
+                        id: membership.role.id,
+                        code: membership.role.code,
+                        name: membership.role.name,
+                    }
                 }
             }
         };
@@ -79,7 +83,11 @@ export const loginService = async (data: LoginData, schoolId: string) => {
         //array of objects
         const availableMembership = memberships.map((membership) => ({
             id: membership.id,
-            role: membership.role
+            role: {
+                id: membership.role.id,
+                code: membership.role.code,
+                name: membership.role.name
+            }
         }));
         const selectionTokenSecret = process.env.SELECT_ROLE_TOKEN_SECRET;
         if (!selectionTokenSecret) {
@@ -190,8 +198,13 @@ export const selectMembershipService = async (
             mustChangePassword: user.mustChangePassword,
             membership: {
                 id: membership.id,
-                role: membership.role,
-                schoolId: membership.schoolId
+                schoolId: membership.schoolId,
+                role: {
+                    id: membership.role.id,
+                    code: membership.role.code,
+                    name: membership.role.name
+                }
+
             }
         }
     };

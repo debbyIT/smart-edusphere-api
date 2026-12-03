@@ -4,7 +4,14 @@ declare global{
             user?: {
                 id: string;
                 email: string | null;
-            }
+                schoolId: string;
+                membershipId: string;
+                role: {
+                    id: string;
+                    code: string;
+                    name: string;
+                };
+            };
         }
     }
 }
