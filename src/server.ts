@@ -3,12 +3,14 @@ import { prisma } from "./lib/prisma";
 import express from "express";
 import schoolRoutes from "./routes/school.routes";
 import authRoutes from "./routes/auth.routes";
+import classroomRoutes from "./routes/classroom.routes";
 
 const app = express();
 const port = 3000;
 
 app.use(express.json());
 
+app.use("/classrooms", classroomRoutes);
 app.use("/schools", schoolRoutes);
 app.use("/auth", authRoutes)
 

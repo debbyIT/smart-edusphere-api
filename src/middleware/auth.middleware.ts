@@ -90,7 +90,11 @@ export const authenticate = async (
             email: membership.user.email,
             schoolId: membership.schoolId,
             membershipId: membership.id,
-            role: membership.role
+            role: {
+                id: membership.role.id,
+                code: membership.role.code,
+                name: membership.role.name
+            }
         };
 
         return next();

@@ -7,6 +7,126 @@ datasource db {
   provider = "postgresql"
 }
 
+model School {
+  id          String             @id @default(uuid()) @db.Uuid
+  name        String
+  email       String             @unique
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  isActive    Boolean            @default(true)
+  address     String?
+  classrooms  Classroom[]
+  roles       Role[]
+  memberships SchoolMembership[]
+  students    Student[]
+}
+
+model User {
+  id                 String             @id @default(uuid()) @db.Uuid
+  email              String?            @unique
+  username           String?            @unique
+  passwordHash       String
+  mustChangePassword Boolean            @default(true)
+  fullName           String
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  isActive           Boolean            @default(true)
+  address            String?
+  gender             Gender?
+  parentLinks        ParentStudent[]    @relation("ParentLinks")
+  memberships        SchoolMembership[]
+  studentProfiles    Student[]
+}
+
+model SchoolMembership {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  schoolId  String   @db.Uuid
+  createdAt DateTime @default(now())
+  isActive  Boolean  @default(true)
+  roleId    String   @db.Uuid
+  role      Role     @relation(fields: [roleId, schoolId], references: [id, schoolId])
+  school    School   @relation(fields: [schoolId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, schoolId, roleId])
+  @@index([schoolId, roleId])
+}
+
+model Role {
+  id          String             @id @default(uuid()) @db.Uuid
+  schoolId    String             @db.Uuid
+  code        String
+  name        String
+  description String?
+  isSystem    Boolean            @default(false)
+  isActive    Boolean            @default(true)
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  school      School             @relation(fields: [schoolId], references: [id])
+  memberships SchoolMembership[]
+
+  @@unique([schoolId, code])
+  @@unique([schoolId, name])
+  @@unique([id, schoolId])
+  @@index([schoolId])
+}
+
+model Classroom {
+  id           String    @id @default(uuid()) @db.Uuid
+  schoolId     String    @db.Uuid
+  name         String
+  academicYear String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  isActive     Boolean   @default(true)
+  school       School    @relation(fields: [schoolId], references: [id])
+  students     Student[]
+
+  @@unique([id, schoolId])
+  @@unique([schoolId, name, academicYear])
+  @@index([schoolId])
+}
+
+model Student {
+  id              String          @id @default(uuid()) @db.Uuid
+  schoolId        String          @db.Uuid
+  classroomId     String?         @db.Uuid
+  userId          String?         @db.Uuid
+  admissionNumber String
+  firstName       String
+  lastName        String
+  dateOfBirth     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  isActive        Boolean         @default(true)
+  address         String?
+  gender          Gender?
+  parentLinks     ParentStudent[] @relation("StudentLinks")
+  classroom       Classroom?      @relation(fields: [classroomId, schoolId], references: [id, schoolId])
+  school          School          @relation(fields: [schoolId], references: [id])
+  user            User?           @relation(fields: [userId], references: [id])
+
+  @@unique([schoolId, admissionNumber])
+  @@unique([userId, schoolId])
+  @@index([schoolId])
+  @@index([classroomId])
+}
+
+model ParentStudent {
+  id        String             @id @default(uuid()) @db.Uuid
+  parentId  String             @db.Uuid
+  studentId String             @db.Uuid
+  createdAt DateTime           @default(now())
+  isActive  Boolean            @default(true)
+  relation  ParentRelationship
+  parent    User               @relation("ParentLinks", fields: [parentId], references: [id])
+  student   Student            @relation("StudentLinks", fields: [studentId], references: [id])
+
+  @@unique([parentId, studentId])
+  @@index([studentId])
+}
+
 enum ParentRelationship {
   FATHER
   MOTHER
@@ -19,131 +139,4 @@ enum ParentRelationship {
 enum Gender {
   MALE
   FEMALE
-}
-
-model School {
-  id        String   @id @default(uuid()) @db.Uuid
-  name      String
-  email     String   @unique
-  address   String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  isActive  Boolean  @default(true)
-
-  memberships SchoolMembership[]
-  classrooms  Classroom[]
-  students    Student[]
-  roles       Role[]
-}
-
-model User {
-  id                 String   @id @default(uuid()) @db.Uuid
-  email              String?  @unique
-  username           String?  @unique
-  passwordHash       String
-  mustChangePassword Boolean  @default(true)
-  fullName           String
-  address            String?
-  gender             Gender?
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
-  isActive           Boolean  @default(true)
-
-  memberships     SchoolMembership[]
-  studentProfiles Student[]
-  parentLinks     ParentStudent[]    @relation("ParentLinks")
-}
-
-model SchoolMembership {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @db.Uuid
-  schoolId  String   @db.Uuid
-  roleId    String   @db.Uuid
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-
-  user   User   @relation(fields: [userId], references: [id])
-  school School @relation(fields: [schoolId], references: [id])
-  role   Role   @relation(fields: [roleId, schoolId], references: [id, schoolId])
-
-  @@unique([userId, schoolId, roleId])
-  @@index([schoolId, roleId])
-}
-
-model Role {
-  id          String   @id @default(uuid()) @db.Uuid
-  schoolId    String   @db.Uuid
-  code        String
-  name        String
-  description String?
-  isSystem    Boolean  @default(false)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  school      School             @relation(fields: [schoolId], references: [id])
-  memberships SchoolMembership[]
-
-  @@unique([schoolId, code])
-  @@unique([schoolId, name])
-  @@unique([id, schoolId])
-  @@index([schoolId])
-}
-
-model Classroom {
-  id           String   @id @default(uuid()) @db.Uuid
-  schoolId     String   @db.Uuid
-  name         String
-  academicYear String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  isActive     Boolean  @default(true)
-
-  school   School    @relation(fields: [schoolId], references: [id])
-  students Student[]
-
-  @@unique([id, schoolId])
-  @@unique([schoolId, name, academicYear])
-  @@index([schoolId])
-}
-
-model Student {
-  id              String    @id @default(uuid()) @db.Uuid
-  schoolId        String    @db.Uuid
-  classroomId     String?   @db.Uuid
-  userId          String?   @db.Uuid
-  admissionNumber String
-  firstName       String
-  lastName        String
-  dateOfBirth     DateTime?
-  address         String?
-  gender          Gender?
-  isActive        Boolean   @default(true)
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-
-  school      School          @relation(fields: [schoolId], references: [id])
-  classroom   Classroom?      @relation(fields: [classroomId, schoolId], references: [id, schoolId])
-  user        User?           @relation(fields: [userId], references: [id])
-  parentLinks ParentStudent[] @relation("StudentLinks")
-
-  @@unique([schoolId, admissionNumber])
-  @@unique([userId, schoolId])
-  @@index([schoolId])
-  @@index([classroomId])
-}
-
-model ParentStudent {
-  id        String             @id @default(uuid()) @db.Uuid
-  parentId  String             @db.Uuid
-  studentId String             @db.Uuid
-  relation  ParentRelationship
-  createdAt DateTime           @default(now())
-  isActive  Boolean            @default(true)
-
-  parent  User    @relation("ParentLinks", fields: [parentId], references: [id])
-  student Student @relation("StudentLinks", fields: [studentId], references: [id])
-
-  @@unique([parentId, studentId])
-  @@index([studentId])
 }
