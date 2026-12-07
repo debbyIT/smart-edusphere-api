@@ -21,17 +21,23 @@ router.post(
 );
 
 router.get(
+    "/",
+    authenticate,
+    authorize("SCHOOL_ADMIN"),
+    getClassroomsBySchoolController
+);
+router.get(
+    "/search",
+    authenticate,
+    authorize("SCHOOL_ADMIN", "TEACHER", "STUDENT"),
+    searchClassroomByNameAcademicYearController
+);
+
+router.get(
     "/:id",
     authenticate,
     authorize("SCHOOL_ADMIN"),
     getClassroomByIdController
-);
-
-router.get(
-    "/search/",
-    authenticate,
-    authorize("SCHOOL_ADMIN", "TEACHER", "STUDENT"),
-    searchClassroomByNameAcademicYearController
 );
 
 router.patch(
