@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-import { registerStudentSchema, searchStudentSchema, updateStudentSchema } from "../validators/student.validator";
-import { activateStudent, createStudent, deactivateStudent, findAllStudents, findStudent, findStudentById, findStudents, updateStudent } from "../repositories/student.repository";
+import { assignStudentSchema, registerStudentSchema, searchStudentSchema, updateStudentSchema } from "../validators/student.validator";
+import { activateStudent, assignStudent, createStudent, deactivateStudent, findAllStudents, findStudent, findStudentById, findStudents, updateStudent } from "../repositories/student.repository";
+import { findClassroomById } from "../repositories/classroom.repository";
 
 
 export type registerStudentInput = z.infer<typeof registerStudentSchema>;
@@ -70,7 +71,7 @@ export const updateStudentService = async (
     const newGender = data.gender ?? existingStudent.gender;
     const newDateOfBirth = data.dateOfBirth ?? existingStudent.dateOfBirth;
     const newAddress = data.address ?? existingStudent.address;
-    
+
 
     return await updateStudent(
         id,
@@ -91,6 +92,10 @@ export const activateStudentService = async (id: string, schoolId: string) => {
         throw new Error("Student not found");
     }
 
+    if (existingStudent.isActive) {
+        throw new Error("Student is already activated");
+    }
+
     return await activateStudent(id, schoolId);
 };
 
@@ -102,5 +107,35 @@ export const deactivateStudentService = async (id: string, schoolId: string) => 
         throw new Error("Student not found");
     }
 
+    if (!existingStudent.isActive) {
+        throw new Error("Student is already deactivated");
+    }
+
     return await deactivateStudent(id, schoolId);
+};
+
+export const assignStudentService = async (id: string, schoolId: string, classroomId: string) => {
+    const student = await findStudentById(schoolId, id);
+    if (!student) {
+        throw new Error("Student not found");
+    }
+
+    const classroom = await findClassroomById(classroomId, schoolId);
+    if (!classroom) {
+        throw new Error("Classroom not found");
+    }
+
+    if (student.classroomId === classroomId) {
+        throw new Error("Student is already assigned to this classroom");
+    }
+
+    if (!student.isActive) {
+        throw new Error("Student is not active");
+    }
+
+    if (!classroom.isActive) {
+        throw new Error("Classroom is not active");
+    }
+
+    return await assignStudent(id, schoolId, classroomId);
 };

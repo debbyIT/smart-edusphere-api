@@ -6,7 +6,7 @@ export const createStudent = (
     admissionNumber: string,
     firstName: string,
     lastName: string,
-    dateOfBirth: Date,
+    dateOfBirth: Date | null,
     address: string | null,
     gender: Gender | null
 ) => {
@@ -18,7 +18,8 @@ export const createStudent = (
             lastName,
             dateOfBirth,
             address,
-            gender
+            gender,
+            isActive: true
         }
     });
 };
@@ -44,7 +45,9 @@ export const findStudent = (
             dateOfBirth: true,
             address: true,
             gender: true
-        }
+        },
+        
+        
     });
 };
 
@@ -54,6 +57,21 @@ export const findStudentById = (schoolId: string, id: string) => {
             where: {
                 id,
                 schoolId
+            },
+            include: {
+                school: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
+                },
+                classroom: {
+                    select: {
+                        id: true,
+                        name: true,
+                        academicYear: true
+                    }
+                }
             }
         }
     );
@@ -64,6 +82,21 @@ export const findStudentByUserId = (schoolId: string, userId: string) => {
         where: {
             schoolId,
             userId
+        },
+        include: {
+            school: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
+            classroom: {
+                select: {
+                    id: true,
+                    name: true,
+                    academicYear: true
+                }
+            }
         }
     });
 };
@@ -78,7 +111,7 @@ export const findStudents = (
         gender?: Gender
     }
 ) => {
-    return prisma.student.findFirst({
+    return prisma.student.findMany({
         where: {
             schoolId,
             isActive: true,
@@ -89,6 +122,21 @@ export const findStudents = (
             ...(filters.gender && { gender: filters.gender }),
 
 
+        },
+        include: {
+            school: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
+            classroom: {
+                select: {
+                    id: true,
+                    name: true,
+                    academicYear: true
+                }
+            }
         }
     });
 };
@@ -97,6 +145,21 @@ export const findAllStudents = (schoolId: string) => {
     return prisma.student.findMany({
         where: {
             schoolId
+        },
+        include: {
+            school: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
+            classroom: {
+                select: {
+                    id: true,
+                    name: true,
+                    academicYear: true
+                }
+            }
         }
     });
 };
@@ -106,7 +169,7 @@ export const updateStudent = (
     schoolId: string,
     firstName?: string,
     lastName?: string,
-    dateOfBirth?: Date,
+    dateOfBirth?: Date | null,
     gender?: Gender | null,
     address?: string | null
 ) => {
@@ -121,6 +184,21 @@ export const updateStudent = (
         where: {
             id,
             schoolId,
+        },
+        include: {
+            school: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
+            classroom: {
+                select: {
+                    id: true,
+                    name: true,
+                    academicYear: true
+                }
+            }
         }
     });
 };
@@ -133,6 +211,21 @@ export const activateStudent = (id: string, schoolId: string) => {
         where: {
             id,
             schoolId
+        },
+        include: {
+            school: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
+            classroom: {
+                select: {
+                    id: true,
+                    name: true,
+                    academicYear: true
+                }
+            }
         }
     })
 };
@@ -145,6 +238,48 @@ export const deactivateStudent = (id: string, schoolId: string) => {
         where: {
             id,
             schoolId
+        },
+        include: {
+            school: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
+            classroom: {
+                select: {
+                    id: true,
+                    name: true,
+                    academicYear: true
+                }
+            }
         }
-    })
+    });
+};
+
+export const assignStudent = (id: string, schoolId: string, classroomId: string) => {
+    return prisma.student.update({
+        data: {
+            classroomId
+        },
+        where: {
+            id,
+            schoolId
+        },
+        include: {
+            school: {
+                select: {
+                    id: true,
+                    name: true
+                }
+            },
+            classroom: {
+                select: {
+                    id: true,
+                    name: true,
+                    academicYear: true
+                }
+            }
+        }
+    });
 };

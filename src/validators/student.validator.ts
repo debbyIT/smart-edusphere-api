@@ -15,15 +15,12 @@ export const registerStudentSchema = z.object({
         .min(1, "Admission number is required"),
 
     address: z.string()
-        .trim()
-        .optional()
-        .nullable(),
+        .trim(),
+
 
     dateOfBirth: z.coerce.date(),
 
     gender: z.enum(["MALE", "FEMALE"])
-        .optional()
-        .nullable(),
 });
 
 export const searchStudentSchema = z.object({
@@ -62,15 +59,18 @@ export const updateStudentSchema = z.object({
     firstName: z.string().
         trim().
         min(2).
-        optional(),
+        optional()
+        .nullable(),
 
     lastName: z.string().
         trim().
         min(2).
-        optional(),
+        optional()
+        .nullable(),
 
     gender: z.enum(Gender)
-        .optional(),
+        .optional()
+        .nullable(),
 
     address: z.string()
         .trim()
@@ -78,6 +78,8 @@ export const updateStudentSchema = z.object({
         .nullable(),
 
     dateOfBirth: z.coerce.date()
+        .optional()
+        .nullable()
 
 }).refine(
     data => data.firstName ||
@@ -87,3 +89,8 @@ export const updateStudentSchema = z.object({
         data.gender,
     { message: "Please provide any student details to search with" }
 );
+
+export const assignStudentSchema = z.object({
+    classroomId: z.string().
+        uuid("Invalid classroom ID")
+});

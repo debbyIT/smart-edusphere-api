@@ -1,6 +1,14 @@
 import { Request, Response } from "express";
-import { activateStudentService, deactivateStudentService, getAllStudentService, getStudentByIdService, registerStudentService, searchStudentService, updateStudentService } from "../services/student.service";
-import { registerStudentSchema, searchStudentSchema, updateStudentSchema } from "../validators/student.validator";
+import {
+    activateStudentService, assignStudentService,
+    deactivateStudentService, getAllStudentService,
+    getStudentByIdService, registerStudentService,
+    searchStudentService, updateStudentService
+} from "../services/student.service";
+import {
+    assignStudentSchema, registerStudentSchema,
+    searchStudentSchema, updateStudentSchema
+} from "../validators/student.validator";
 import { z } from "zod";
 
 export const registerStudentController = async (req: Request, res: Response) => {
@@ -81,7 +89,7 @@ export const getStudentByIdController = async (req: Request, res: Response) => {
             });
         }
         const { id } = req.params;
-        
+
         if (typeof id !== "string" || !id.trim()) {
             return res.status(400).json({
                 error: "A Valid ID field is missing"
@@ -279,6 +287,96 @@ export const activateStudentController = async (req: Request, res: Response) => 
 
         return res.status(500).json({
             error: "Failed to activate student"
+        });
+    }
+};
+
+export const assignStudentController = async (req: Request, res: Response) => {
+    try {
+        const schoolId = req.user?.schoolId;
+
+        const { studentId } = req.params;
+
+
+        if (!schoolId) {
+            return res.status(401).json({
+                error: "School context is missing"
+            });
+        }
+
+        const validatedData = assignStudentSchema.parse(req.body);
+
+        const classroomId = validatedData.classroomId;
+
+        if (typeof studentId !== "string" || !studentId.trim()) {
+            return res.status(400).json({
+                error: "A valid student ID is missing"
+            });
+        }
+
+        if (typeof classroomId !== "string" || !classroomId.trim()) {
+            return res.status(400).json({
+                error: "A valid classroom ID is missing"
+            });
+        }
+
+
+        const student = await assignStudentService(studentId, schoolId, classroomId);
+
+        return res.status(200).json({
+            message: "Student was successfully assigned",
+            data: {
+                
+            }
+        });
+
+    } catch (error) {
+
+        console.error("Failed to assign student to classroom: ", error);
+
+        if (error instanceof z.ZodError) {
+            return res.status(400).json({
+                error: "Validation failed",
+                details: error.issues
+            })
+        }
+
+        if (
+            error instanceof Error &&
+            (
+                error.message === "Student not found" ||
+                error.message === "Classroom not found"
+            )
+        ) {
+            return res.status(404).json({
+                error: error.message
+            });
+        }
+
+        if (
+            error instanceof Error &&
+            (
+                error.message === "Student is not active" ||
+                error.message === "Classroom is not active"
+            )
+        ) {
+            return res.status(400).json({
+                error: error.message
+            });
+        }
+
+        if (
+            error instanceof Error &&
+            error.message === "Student is already assigned to this classroom"
+        ) {
+            return res.status(409).json({
+                error: error.message
+            });
+        }
+
+
+        return res.status(500).json({
+            error: "Failed to assign student to classroom"
         });
     }
 };
