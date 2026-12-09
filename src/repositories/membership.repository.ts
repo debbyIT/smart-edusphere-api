@@ -1,4 +1,5 @@
 import { prisma } from "../lib/prisma";
+import { Prisma } from "../../generated/prisma/client";
 
 export const findActiveMemberships = (
     userId: string,
@@ -67,10 +68,11 @@ export const findActiveMembership = (
 export const createMembership = (
     userId: string,
     schoolId: string,
-    roleId: string
+    roleId: string,
+    tx: Prisma.TransactionClient
 ) => {
 
-    return prisma.schoolMembership.create({
+    return tx.schoolMembership.create({
         data: {
             userId,
             schoolId,

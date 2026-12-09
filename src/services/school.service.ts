@@ -2,6 +2,11 @@ import { prisma } from "../lib/prisma";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { registerSchoolSchema } from "../validators/school.validator";
+import {
+    createDefaultRoles,
+    findRoleByCode
+} from "../repositories/role.repository";
+import { createMembership } from "../repositories/membership.repository";
 
 type RegisterSchoolInput = z.infer<typeof registerSchoolSchema>;
 
@@ -38,41 +43,7 @@ export const registerSchoolService = async (data: RegisterSchoolInput) => {
         });
 
         //create default roles for the school
-        const defaultRoles = await tx.role.createMany({
-            data: [
-                {
-                    schoolId: createdSchool.id,
-                    code: "SCHOOL_ADMIN",
-                    name: "School Administrator",
-                    isSystem: true
-                },
-                {
-                    schoolId: createdSchool.id,
-                    code: "TEACHER",
-                    name: "Teacher",
-                    isSystem: true
-                },
-                {
-                    schoolId: createdSchool.id,
-                    code: "STUDENT",
-                    name: "Student",
-                    isSystem: true
-                },
-                {
-                    schoolId: createdSchool.id,
-                    code: "PARENT",
-                    name: "Parent",
-                    isSystem: true
-                },
-                {
-                    schoolId: createdSchool.id,
-                    code: "ACCOUNTANT",
-                    name: "Accountant",
-                    isSystem: true
-                },
-            ],
-        });
-
+        await createDefaultRoles(tx, createdSchool.id);
         //Create the admin user and associate with the school
         const createdAdmin = await tx.user.create({
             data: {
@@ -91,28 +62,23 @@ export const registerSchoolService = async (data: RegisterSchoolInput) => {
             }
         });
 
-        const adminRole = await tx.role.findUnique({
-            where: {
-                schoolId_code: {
-                    schoolId: createdSchool.id,
-                    code: "SCHOOL_ADMIN"
-                },
-            },
-        });
+        const adminRole = await findRoleByCode(
+            tx,
+            createdSchool.id,
+            "SCHOOL_ADMIN"
+        );
 
         if (!adminRole) {
             throw new Error("Default school administrator role was not created");
         }
 
         //creating the school membership for the admin user
-        const membership = await tx.schoolMembership.create({
-            data: {
-                schoolId: createdSchool.id,
-                userId: createdAdmin.id,
-                roleId: adminRole.id,
-            }
-
-        });
+        const membership = await createMembership(
+            createdAdmin.id,
+            createdSchool.id,
+            adminRole.id,
+            tx
+        );
 
         return {
             school: createdSchool,

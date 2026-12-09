@@ -20,10 +20,10 @@ export const schoolSchema = z.object({
 });
 
 //Admin validation
-export const adminSchema = z.object({
+export const createUserSchema = z.object({
     fullName: z.string()
         .trim()
-        .min(1, "Admin full name is required"),
+        .min(1, "Full name is required"),
 
     email: emailSchema,
     password: z.string()
@@ -32,17 +32,13 @@ export const adminSchema = z.object({
             message: "Password cannot be empty"
         }),
     address: z.string()
-        .trim()
-        .optional()
-        .nullable(),
+        .trim(),
 
-    gender: z.enum(["MALE", "FEMALE"])
-        .optional()
-        .nullable(),
+    gender: z.enum(["MALE", "FEMALE"]),
 });
 
 //Complete registration validation
 export const registerSchoolSchema = z.object({
     school: schoolSchema,
-    admin: adminSchema
+    admin: createUserSchema
 });
