@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { assignStudentSchema, registerStudentSchema, searchStudentSchema, updateStudentSchema } from "../validators/student.validator";
-import { activateStudent, assignStudent, createStudent, deactivateStudent, findAllStudents, findStudent, findStudentById, findStudents, updateStudent } from "../repositories/student.repository";
+import { activateStudent, assignStudent, createStudent, deactivateStudent, findActiveStudentById, findAllStudents, findStudent, findStudentById, findStudentByUserId, findStudents, updateStudent } from "../repositories/student.repository";
 import { findClassroomById } from "../repositories/classroom.repository";
 
 
@@ -61,7 +61,7 @@ export const updateStudentService = async (
     id: string,
     schoolId: string,
 ) => {
-    const existingStudent = await findStudentById(schoolId, id);
+    const existingStudent = await findActiveStudentById(schoolId, id);
     if (!existingStudent) {
         throw new Error("Student not found");
     }
@@ -139,3 +139,4 @@ export const assignStudentService = async (id: string, schoolId: string, classro
 
     return await assignStudent(id, schoolId, classroomId);
 };
+

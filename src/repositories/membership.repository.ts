@@ -65,6 +65,39 @@ export const findActiveMembership = (
     })
 };
 
+export const findActiveMembershipWithRoleCode = (
+    userId: string,
+    schoolId: string,
+    role_code: string
+) => {
+    return prisma.schoolMembership.findFirst({
+        where: {
+            userId,
+            schoolId,
+            isActive: true,
+            school: {
+                isActive: true
+            },
+            role: {
+                code: role_code,
+                isActive: true
+            }
+        },
+        select: {
+            id: true,
+            schoolId: true,
+            role: {
+                select: {
+                    id: true,
+                    code: true,
+                    name: true,
+                    isSystem: true
+                }
+            }
+        }
+    })
+};
+
 export const createMembership = (
     userId: string,
     schoolId: string,
@@ -90,4 +123,45 @@ export const createMembership = (
 
     });
 
+};
+
+
+export const deactivateParentMembership = (
+    tx: Prisma.TransactionClient,
+    schoolId: string,
+    parentId: string
+) => {
+    return tx.schoolMembership.updateMany({
+        where: {
+            userId: parentId,
+            schoolId,
+            isActive: true,
+            role: {
+                code: "PARENT"
+            }
+        },
+        data: {
+            isActive: false
+        }
+    });
+};
+
+export const activateParentMembership = (
+    tx: Prisma.TransactionClient,
+    schoolId: string,
+    parentId: string
+) => {
+    return tx.schoolMembership.updateMany({
+        where: {
+            userId: parentId,
+            schoolId,
+            isActive: false,
+            role: {
+                code: "PARENT"
+            }
+        },
+        data: {
+            isActive: true
+        }
+    });
 };

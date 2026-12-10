@@ -1,4 +1,4 @@
-import { Gender } from "../../generated/prisma/enums";
+import { Gender, ParentRelationship } from "../../generated/prisma/enums";
 import { prisma } from "../lib/prisma";
 
 export const createStudent = (
@@ -46,8 +46,8 @@ export const findStudent = (
             address: true,
             gender: true
         },
-        
-        
+
+
     });
 };
 
@@ -56,7 +56,34 @@ export const findStudentById = (schoolId: string, id: string) => {
         {
             where: {
                 id,
-                schoolId
+                schoolId,
+            },
+            include: {
+                school: {
+                    select: {
+                        id: true,
+                        name: true
+                    }
+                },
+                classroom: {
+                    select: {
+                        id: true,
+                        name: true,
+                        academicYear: true
+                    }
+                }
+            }
+        }
+    );
+};
+
+export const findActiveStudentById = (schoolId: string, id: string) => {
+    return prisma.student.findFirst(
+        {
+            where: {
+                id,
+                schoolId,
+                isActive: true
             },
             include: {
                 school: {
@@ -283,3 +310,4 @@ export const assignStudent = (id: string, schoolId: string, classroomId: string)
         }
     });
 };
+

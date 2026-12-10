@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { registerParentController } from "../controllers/parent.controller";
+import { activateParentController, deactivateParentController, getParentByIdController, getParentsController, registerParentController, updateParentController } from "../controllers/parent.controller";
 import { authenticate } from "../middleware/auth.middleware";
 import { authorize } from "../middleware/authorize.middleware";
 
@@ -12,4 +12,37 @@ router.post(
     registerParentController
 );
 
+router.get(
+    "/",
+    authenticate,
+    authorize("SCHOOL_ADMIN"),
+    getParentsController
+);
+
+router.get(
+    "/:id",
+    authenticate,
+    authorize("SCHOOL_ADMIN"),
+    getParentByIdController
+);
+
+router.patch(
+    "/:id",
+    authenticate,
+    authorize("SCHOOL_ADMIN"),
+    updateParentController
+);
+router.patch(
+    "/deactivate/:id",
+    authenticate,
+    authorize("SCHOOL_ADMIN"),
+    deactivateParentController
+);
+
+router.patch(
+    "/activate/:id",
+    authenticate,
+    authorize("SCHOOL_ADMIN"),
+    activateParentController
+);
 export default router;

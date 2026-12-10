@@ -1,17 +1,22 @@
 import { z } from "zod"
-import { registerParentSchema } from "../validators/parent.validator"
+import { registerParentSchema, updateParentSchema } from "../validators/parent.validator"
 import {
     createUser,
+    findParentById,
+    findParentsBySchool,
     findUserByEmail,
-    findUserByUsername
+    findUserByUsername,
+    updateParent
 } from "../repositories/user.repository";
-import { createMembership } from "../repositories/membership.repository";
+import { activateParentMembership, createMembership, deactivateParentMembership } from "../repositories/membership.repository";
 import { findRoleByCode } from "../repositories/role.repository";
 import { prisma } from "../lib/prisma";
 import { randomBytes } from "crypto";
 import bcrypt from "bcryptjs";
+import { activateParentStudentLinks, deactivateParentStudentLinks } from "../repositories/parentStudent.repository";
 
 export type registerParentInput = z.infer<typeof registerParentSchema>;
+export type updateParentInput = z.infer<typeof updateParentSchema>;
 
 export const registerParentService = async (
     data: registerParentInput,
@@ -70,4 +75,89 @@ export const registerParentService = async (
         parent,
         temporaryPassword
     };
+};
+
+export const getParentsBySchoolService = async (schoolId: string) => {
+    return findParentsBySchool(schoolId);
+};
+
+export const getParentByIdService = async (
+    schoolId: string,
+    parentId: string
+) => {
+    const parent = await findParentById(schoolId, parentId);
+
+    if (!parent) {
+        throw new Error("Parent not found");
+    }
+
+    return parent;
+};
+
+export const updateParentService = async (
+    schoolId: string,
+    parentId: string,
+    data: updateParentInput
+) => {
+    const result = await updateParent(schoolId, parentId, data);
+
+    if (result.count === 0) {
+        throw new Error("Parent not found");
+    }
+
+    return findParentById(schoolId, parentId);
+};
+
+export const deactivateParentService = async (
+    schoolId: string,
+    parentId: string
+) => {
+    return prisma.$transaction(async (tx) => {
+        const result = await deactivateParentMembership(
+            tx,
+            schoolId,
+            parentId
+        );
+
+        if (result.count === 0) {
+            throw new Error("Parent not found or already deactivated");
+        }
+
+        await deactivateParentStudentLinks(
+            tx,
+            parentId,
+            schoolId
+        );
+
+        return {
+            message: "Parent deactivated successfully"
+        };
+    });
+};
+
+export const activateParentService = async (
+    schoolId: string,
+    parentId: string
+) => {
+    return prisma.$transaction(async (tx) => {
+        const result = await activateParentMembership(
+            tx,
+            schoolId,
+            parentId
+        );
+
+        if (result.count === 0) {
+            throw new Error("Parent not found or already activated");
+        }
+
+        await activateParentStudentLinks(
+            tx,
+            parentId,
+            schoolId
+        );
+
+        return {
+            message: "Parent activated successfully"
+        };
+    });
 };

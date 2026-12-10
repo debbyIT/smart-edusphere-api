@@ -6,12 +6,14 @@ import authRoutes from "./routes/auth.routes";
 import classroomRoutes from "./routes/classroom.routes";
 import studentRoutes from "./routes/student.routes";
 import parentRoutes from "./routes/parent.routes";
+import parentStudentRoutes from "./routes/parentStudent.routes";
 
 const app = express();
 const port = 3000;
 
 app.use(express.json());
 
+app.use("/parent-students", parentStudentRoutes);
 app.use("/parents", parentRoutes);
 app.use("/students", studentRoutes);
 app.use("/classrooms", classroomRoutes);

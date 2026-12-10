@@ -47,12 +47,91 @@ export const findUserById = (id: string) => {
     return prisma.user.findFirst()
 };
 
-export const searchUser = (
-
-) => {
+export const findParentsBySchool = (schoolId: string) => {
     return prisma.user.findMany({
         where: {
-
+            memberships: {
+                some: {
+                    schoolId,
+                    isActive: true,
+                    role: {
+                        code: "PARENT",
+                        isActive: true
+                    }
+                }
+            }
+        },
+        select: {
+            id: true,
+            fullName: true,
+            email: true,
+            username: true,
+            address: true,
+            gender: true,
+            isActive: true,
+            createdAt: true
+        },
+        orderBy: {
+            createdAt: "desc"
         }
-    })
-}
+    });
+};
+
+export const findParentById = (schoolId: string, parentId: string) => {
+    return prisma.user.findFirst({
+        where: {
+            id: parentId,
+            isActive: true,
+            memberships: {
+                some: {
+                    schoolId,
+                    isActive: true,
+                    role: {
+                        code: "PARENT",
+                        isActive: true
+                    }
+                }
+            }
+        },
+        select: {
+            id: true,
+            fullName: true,
+            email: true,
+            username: true,
+            address: true,
+            gender: true,
+            isActive: true,
+            createdAt: true
+        }
+    });
+};
+
+export const updateParent = (
+    schoolId: string,
+    parentId: string,
+    data: {
+        fullName?: string;
+        email?: string;
+        username?: string;
+        address?: string;
+        gender?: Gender;
+    }
+) => {
+    return prisma.user.updateMany({
+        where: {
+            id: parentId,
+            isActive: true,
+            memberships: {
+                some: {
+                    schoolId,
+                    isActive: true,
+                    role: {
+                        code: "PARENT",
+                        isActive: true
+                    }
+                }
+            }
+        },
+        data
+    });
+};
