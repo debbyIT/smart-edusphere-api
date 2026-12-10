@@ -9,7 +9,7 @@ import parentRoutes from "./routes/parent.routes";
 import parentStudentRoutes from "./routes/parentStudent.routes";
 
 const app = express();
-const port = 3000;
+const port = Number(process.env.PORT) || 3000;;
 
 app.use(express.json());
 
@@ -45,6 +45,6 @@ app.get("/db-health", async (req, res) => {
 });
 
 
-app.listen(port, () => {
+app.listen(port, "0.0.0.0", () => {
     console.log(`Server is running on http://localhost:${port}`);
 });

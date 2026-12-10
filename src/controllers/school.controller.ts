@@ -185,6 +185,14 @@ export const updateSchool = async (req: Request, res: Response) => {
             });
         }
 
+        const schoolId = req.user?.schoolId;
+
+        if (!schoolId || id !== schoolId) {
+            return res.status(403).json({
+                error: "You can only update your own school"
+            });
+        }
+
         //Ensure at least one field is provided
         if (name === undefined && email === undefined) {
             return res.status(400).json({
