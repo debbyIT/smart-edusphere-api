@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import { prisma } from "../lib/prisma";
-import { validate as isValidUUID } from "uuid";
 import { registerSchoolService } from "../services/school.service";
 import { registerSchoolSchema } from "../validators/school.validator";
 import { z } from "zod";
@@ -179,6 +178,9 @@ export const updateSchool = async (req: Request, res: Response) => {
         const { name, email } = req.body;
 
         //Validate ID
+        const isValidUUID = (id: string): boolean => {
+            return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+        };
         if (typeof id !== "string" || !isValidUUID(id)) {
             return res.status(400).json({
                 error: "Invalid school ID"
@@ -307,6 +309,9 @@ export const updateSchool = async (req: Request, res: Response) => {
 export const deactivateSchool = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
+        const isValidUUID = (id: string): boolean => {
+            return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+        };
         if (typeof id !== "string" || !isValidUUID(id)) {
             return res.status(400).json({
                 error: "Invalid school ID"
@@ -350,6 +355,9 @@ export const deactivateSchool = async (req: Request, res: Response) => {
 export const activateSchool = async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
+        const isValidUUID = (id: string): boolean => {
+            return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+        };
         if (typeof id !== "string" || !isValidUUID(id)) {
             return res.status(400).json({
                 error: "Invalid school ID"
